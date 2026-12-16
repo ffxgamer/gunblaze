@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061423">
+<title>GUNBLAZE · 潮汐防线 / Pacific Front</title>
+<link rel="icon" href="data:,">
+
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#030b14;overflow:hidden;color:#f2f8ff;font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+body{display:grid;place-items:center}
+main{width:min(100vw,177.777778vh);aspect-ratio:16/9;position:relative;container-type:inline-size}
+canvas{display:block;width:100%!important;height:100%!important;outline:0;touch-action:none}
+#cover{background:linear-gradient(90deg,#021221fc 1%,#05172bd6 31%,#04172c00 72%),linear-gradient(0deg,#021221ba,transparent 34%),url(flight.jpg) center/cover;position:absolute;inset:0;border-block:2.6cqw solid #061423;user-select:none}
+section{position:absolute;top:25%;left:4.4%;width:47%}
+b{font:bold 1.15cqw Arial;letter-spacing:.15em;color:#7ff7e1}
+b:before{display:inline-block;content:'';width:4cqw;height:.32cqw;background:currentColor;vertical-align:middle;margin-right:1.25cqw}
+h1{font-size:5.65cqw;letter-spacing:-.045em;margin:1.4cqw 0 .45cqw;font-weight:900}
+h2{font-size:1.6cqw;letter-spacing:.16em;font-weight:500;margin:0 0 8cqw}
+footer{position:absolute;left:4.4%;bottom:11%;width:41%;font-size:1.34cqw}
+#state{display:flex;justify-content:space-between;color:#7ff7e1;letter-spacing:.08em}
+.track{margin:1cqw 0 1.5cqw;height:.34cqw;background:#314255}
+#bar{height:100%;width:0;background:#7ff7e1;transition:width .25s}
+#help{font-size:1.13cqw;color:#cad9e6;line-height:1.6}
+a{color:inherit} #legal{position:absolute;bottom:2%;right:2%;font-size:1cqw}
+</style>
+</head>
+<body>
+<main>
+<canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="GUNBLAZE 潮汐防线游戏画面">请使用支持 WebGL 2 的电脑浏览器。</canvas>
+<div id="cover">
+<section><b>PACIFIC FRONT　 /　 WEB 37</b><h1>GUNBLAZE</h1><h2>潮汐防线　 /　 海岸作战</h2></section>
+<footer>
+<div id="state"><span id="label">正在加载作战区域</span><span id="percent">0%</span></div>
+<div class="track"><div id="bar"></div></div>
+<div id="help">电脑键鼠操作　 ·　 L 全屏　 /　 P 暂停　 /　 M 音乐</div>
+</footer>
+<a href="credits.txt" target="_blank" rel="noopener" id="legal">制作与授权</a>
+</div>
+</main>
+<script src="index.js"></script>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const canvas = el('canvas');
+let ready = false;
+function failed(error) {
+  console.error(error);
+  if (ready) return;
+  el('label').textContent = '启动失败';
+  el('percent').textContent = '';
+  el('help').textContent = String(error).slice(0,200) + ' ';
+  const retry = document.createElement('a');
+  retry.href = location.href;
+  retry.textContent = '重新加载';
+  el('help').append(retry);
+}
+window.gunblazeReady = () => {
+  ready = true;
+  el('cover').hidden = true;
+  canvas.focus();
+};
+window.toggleGameFullscreen = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch (e) { console.warn('Fullscreen unavailable',e); }
+  canvas.focus();
+};
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
+window.addEventListener('keydown',e=>{
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.code==='KeyL' && !e.repeat) {
+    e.stopImmediatePropagation();
+    window.toggleGameFullscreen();
+  }
+  if (ready && ['Space','Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+}, true);
+window.addEventListener('unhandledrejection', e => { if (!ready) failed(e.reason); });
+async function boot() {
+  if (typeof Engine==='undefined') throw Error('未找到游戏引擎，请检查文件是否完整。');
+  const missing = Engine.getMissingFeatures({threads:false});
+  if (missing.length) throw Error('请使用支持 WebGL 2 的电脑浏览器，通过 HTTPS 或本地版打开。 '+missing.join(' / '));
+  const engine = new Engine({"args":[],"canvasResizePolicy":1,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":10006800,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+  await engine.startGame({
+    canvas,
+    onProgress(current,total) {
+      if (!total) return;
+      const p=Math.min(100,Math.floor(current*100/total));
+      el('bar').style.width = p+'%';
+      el('percent').textContent = p+'%';
+      if(p===100) el('label').textContent='正在初始化机体与场景';
+    }
+  });
+}
+boot().catch(failed);
+</script>
+</body>
+</html>
+
