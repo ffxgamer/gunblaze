@@ -46,45 +46,83 @@ a{color:inherit} #legal{position:absolute;bottom:2%;right:2%;font-size:1cqw}
 const opening = new Promise(resolve => {
   setTimeout(() => {
     document.getElementById('ident').remove();
-    setTimeout(resolve, 420);
+    resolve();
   }, 4580);
 });
 </script>
 <main>
 <canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="GUNBLAZE 潮汐防线游戏画面">请使用支持 WebGL 2 的浏览器。</canvas>
 <div id="cover">
-<section><b>PACIFIC FRONT　 /　 WEB 42</b><h1>GUNBLAZE</h1><h2>潮汐防线　 /　 海岸作战</h2></section>
+<section><b>PACIFIC FRONT　 /　 WEB 43</b><h1>GUNBLAZE</h1><h2>潮汐防线　 /　 海岸作战</h2></section>
 <footer>
-<div id="state"><span id="label">正在加载作战区域</span><span id="percent">0%</span></div>
+<div id="state"><span id="label">正在读取游戏</span><span id="percent">0%</span></div>
 <div class="track"><div id="bar"></div></div>
 <div id="help">电脑键鼠操作　 ·　 L 全屏　 /　 P 暂停　 /　 M 音乐</div>
 </footer>
 <a href="credits.txt" target="_blank" rel="noopener" id="legal">制作与授权</a>
 </div>
 </main>
-<script src="index.js"></script>
+<!-- EMBED_ENGINE -->
 <script>
+// This script is inlined before shipping. Start all three requests while the ident is playing.
+(() => {
 'use strict';
+const config = {"args":[],"canvasResizePolicy":1,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":16588316,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const checksums = {"index.js": "513e44fff22f3f8b772968f50ecd83fa17c8fac1b2e26f3d750e76d4ded9e236", "index.wasm": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0", "index.pck": "09d3f6d0600511a51400bf063081f443316e744dfd616f08286a597d22860d25"};
 const el = id => document.getElementById(id);
 const canvas = el('canvas');
+const cover = el('cover');
+const offline = typeof window.readEmbedded === 'function';
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+const bytes = {'index.pck':0, 'index.wasm':0};
+const labels = {'index.pck':'游戏资源','index.wasm':'游戏引擎'};
+const files = Object.keys(bytes);
+const names = {};
+const total = files.reduce((a,k)=>a+config.fileSizes[k],0);
+const mb = value => (value/1048576).toFixed(1);
+let failed = false, ready = false, rendered = false, scriptReady = false;
+let startupTimer;
 window.gunblazeTouch = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && !matchMedia('(any-pointer:fine)').matches);
-if (window.gunblazeTouch) el('help').textContent = '横屏游玩  ·  同向双推加速  /  双击空白开镜  /  飞翼键点按起降';
-let ready = false;
-function failed(error) {
-  console.error(error);
-  if (ready) return;
-  el('label').textContent = '启动失败';
+const hint = window.gunblazeTouch ? '横屏游玩  ·  同向双推加速  /  双击空白开镜  /  飞翼键点按起降' : el('help').textContent;
+function errorText(e) { return String(e?.message || e || '启动中断').slice(0,170); }
+function fail(e) {
+  if (failed || ready || rendered) return;
+  failed = true;
+  clearTimeout(startupTimer);
+  console.error(e);
+  el('label').textContent = '启动中断';
   el('percent').textContent = '';
-  el('help').textContent = String(error).slice(0,200) + ' ';
-  const retry = document.createElement('a');
-  retry.href = location.href;
-  retry.textContent = '重新加载';
-  el('help').append(retry);
+  el('help').textContent = errorText(e) + '　';
+  const a = document.createElement('a');
+  a.href = location.href;
+  a.textContent = '重新连接';
+  el('help').append(a);
+}
+function progress() {
+  if (failed || rendered || startupTimer) return;
+  const size = files.reduce((a,k)=>a+bytes[k],0);
+  const pct = Math.floor(100*size/total);
+  el('bar').style.width = pct+'%';
+  el('percent').textContent = pct+'%';
+  const parts = files.map(k=>names[k] || labels[k]+' '+mb(bytes[k])+' / '+mb(config.fileSizes[k])+' MB');
+  el('help').textContent = parts.join('　·　');
+  el('label').textContent = !navigator.onLine && !offline ? '正在尝试离线启动' :
+    (size===total && !scriptReady ? '正在连接启动脚本' : (offline?'正在解压游戏':'正在读取游戏'));
+}
+function startTimer(label) {
+  clearTimeout(startupTimer);
+  el('label').textContent=label;
+  el('help').textContent=hint;
+  startupTimer=setTimeout(()=>fail(new Error(label+'超时。请关闭多余的游戏页面后重试。')),45000);
 }
 window.gunblazeReady = async () => {
+  if (failed || rendered) return;
+  rendered=true;
+  clearTimeout(startupTimer);
+  // If the scene is ready early, hide the progress layer while the ident is still opaque.
+  cover.hidden=true;
   await opening;
-  ready = true;
-  el('cover').hidden = true;
+  ready=true;
   canvas.focus();
 };
 window.toggleGameFullscreen = async () => {
@@ -97,32 +135,153 @@ window.toggleGameFullscreen = async () => {
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
 window.addEventListener('keydown',e=>{
-  if (!ready) {e.stopImmediatePropagation(); return;}
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!ready) {e.stopImmediatePropagation(); return;}
   if (e.code==='KeyL' && !e.repeat) {
     e.stopImmediatePropagation();
     window.toggleGameFullscreen();
   }
-  if (ready && ['Space','Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+  if (['Space','Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
 }, true);
-window.addEventListener('unhandledrejection', e => { if (!ready) failed(e.reason); });
-async function boot() {
-  if (typeof Engine==='undefined') throw Error('未找到游戏引擎，请检查文件是否完整。');
-  const missing = Engine.getMissingFeatures({threads:false});
-  if (missing.length) throw Error('请使用支持 WebGL 2 的浏览器，通过 HTTPS 或本地版打开。 '+missing.join(' / '));
-  const engine = new Engine({"args":[],"canvasResizePolicy":1,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":16591948,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
-  await engine.startGame({
-    canvas,
-    onProgress(current,total) {
-      if (!total) return;
-      const p=Math.min(100,Math.floor(current*100/total));
-      el('bar').style.width = p+'%';
-      el('percent').textContent = p+'%';
-      if(p===100) el('label').textContent='正在初始化机体与场景';
-    }
-  });
+window.addEventListener('unhandledrejection',e=>fail(e.reason));
+window.addEventListener('error',e=>{if(e.error) fail(e.error);});
+canvas.addEventListener('webglcontextlost',()=>fail(new Error('浏览器的图形上下文已丢失。请关闭其他 3D 页面后重试。')));
+
+const address = file => file+'?gb='+checksums[file].slice(0,16);
+async function verified(file, data) {
+  if(data.byteLength!==config.fileSizes[file]) throw Error('文件下载不完整');
+  if (window.crypto?.subtle) {
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',data));
+    if (Array.from(hash,n=>n.toString(16).padStart(2,'0')).join('')!==checksums[file]) throw Error('文件版本不一致');
+  }
+  return data;
 }
-boot().catch(failed);
+// The two entries are independent. A dropped pack transfer must not restart the engine download.
+const store = (async()=>{
+  try {
+    if (!offline && window.isSecureContext && window.caches)
+      return await Promise.race([caches.open('gunblaze-runtime-v1'), pause(650)]);
+  } catch { /* Private mode and restricted storage still support direct downloads. */ }
+})();
+async function local(file) {
+  const bucket=await store;
+  if(!bucket) return;
+  try {
+    const r=await bucket.match(address(file));
+    if (r) return await verified(file,await r.arrayBuffer());
+  } catch { bucket.delete(address(file)).catch(()=>{}); }
+}
+async function remember(file,data) {
+  const bucket=await store;
+  if (!bucket || !crypto.subtle) return;
+  await bucket.put(address(file),new Response(data));
+  const path=new URL(address(file),location.href);
+  for (const key of await bucket.keys()) {
+    const uri=new URL(key.url);
+    if (uri.pathname===path.pathname && uri.search!==path.search) await bucket.delete(key);
+  }
+}
+async function download(file) {
+  const cached=await Promise.race([local(file),pause(1600)]);
+  if (cached) {
+    names[file]=labels[file]+' · 已缓存';
+    bytes[file]=cached.byteLength;
+    progress();
+    return cached;
+  }
+  if (offline) {
+    const data=await (await window.readEmbedded(file)).arrayBuffer();
+    bytes[file]=data.byteLength;
+    progress();
+    return verified(file,data);
+  }
+  const size=config.fileSizes[file];
+  const data=new Uint8Array(size);
+  let reason;
+  for(let i=0;i<3 && !failed;i++) {
+    if(i) {
+      names[file]=labels[file]+' · 重连 '+i+'/2';
+      progress();
+      await pause(350*i);
+    }
+    const controller=new AbortController();
+    let timer;
+    const watchdog=()=>{
+      clearTimeout(timer);
+      timer=setTimeout(()=>controller.abort(),15000);
+    };
+    try {
+      watchdog();
+      const url=address(file)+(i?'&retry='+Date.now():'');
+      const r=await fetch(url,{signal:controller.signal,cache:i?'reload':'default'});
+      if (!r.ok) throw Error('HTTP '+r.status);
+      delete names[file];
+      bytes[file]=0;
+      const reader=r.body.getReader();
+      while (true) {
+        const {value,done}=await reader.read();
+        if (done) break;
+        watchdog();
+        if (bytes[file]+value.length>size) throw Error('文件大小不符');
+        data.set(value, bytes[file]);
+        bytes[file]+=value.length;
+        progress();
+      }
+      clearTimeout(timer);
+      await verified(file,data);
+      remember(file,data).catch(()=>{});
+      return data;
+    } catch (e) {
+      reason=controller.signal.aborted?'连续 15 秒未收到数据':errorText(e);
+      controller.abort();
+    } finally {clearTimeout(timer);}
+  }
+  throw Error(labels[file]+'下载失败 · '+reason);
+}
+async function script() {
+  if (offline) return;
+  for (let i=0;i<3;i++) {
+    if (typeof Engine!=='undefined') return;
+    const loaded=await new Promise(resolve=>{
+      const tag=document.createElement('script');
+      const timer=setTimeout(()=>{tag.remove();resolve(false);},12000);
+      tag.onload=()=>{clearTimeout(timer);resolve(true);};
+      tag.onerror=()=>{clearTimeout(timer);tag.remove();resolve(false);};
+      tag.src=address('index.js')+(i?'&retry='+Date.now():'');
+      document.head.append(tag);
+    });
+    if(loaded && typeof Engine!=='undefined') return;
+  }
+  throw Error('游戏启动脚本下载失败。请确认网络连接。');
+}
+async function boot() {
+  if (!offline && location.protocol==='file:') throw Error('请打开单文件版 Gunblaze-43-Play.html，或通过网页地址启动。');
+  progress();
+  const pending = {};
+  for(const file of files) {
+    pending[file]=download(file);
+    pending[file].catch(fail);
+  }
+  await script();
+  scriptReady=true;
+  if(failed) return;
+  const missing=Engine.getMissingFeatures({threads:false}).filter(x=>!x.startsWith('Secure Context'));
+  if (missing.length) throw Error('需要 WebGL 2 和新版浏览器。'+missing.join(' / '));
+  // Pass verified buffers to Godot without another fetch, a second copy or an abandoned stream reader.
+  window.gunblazeAsset = async (file,raw) => {
+    const data=await pending[file];
+    delete pending[file];
+    if (!Object.keys(pending).length && !failed) startTimer('正在初始化引擎和机体');
+    return raw ? new Response(data,{headers:{'Content-Type':'application/wasm'}}) : data;
+  };
+  const engine=new Engine(config);
+  await engine.startGame({canvas,onExit:code=>fail(Error('游戏提前退出 · '+code))});
+  delete window.gunblazeAsset;
+  if (!rendered && !failed) startTimer('正在绘制标题画面');
+}
+boot().catch(fail);
+})();
+
 </script>
 </body>
 </html>

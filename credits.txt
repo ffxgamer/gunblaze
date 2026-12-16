@@ -1,4 +1,4 @@
-# Gunblaze Web 42 · 资源说明
+# Gunblaze Web 43 · 资源说明
 
 ## 配乐
 
@@ -21,7 +21,7 @@ The data used in this project was obtained from mocap.cs.cmu.edu. The database w
 
 - [Gunshots，kurt](https://opengameart.org/content/gunshots)，CC0。使用 Unkown、22 Magnum 和 Black Powder 的录音片段，剪辑、变调、滤波和叠加。
 - [150 Combat Sound Effects，untamedpixels 整理](https://opengameart.org/content/150-combat-sound-effects)，CC0。选用 Cosmo Myzrail Gorynych、Kenney、lentikula 的样本制作机械、冲击、碎玻璃、发射和爆炸混音，来源表见 [CC0.txt](audio/v25/CC0.txt)。
-- 推进、升空、水花、光炮持续声和界面提示包含程序合成音。Web 42 变焦、换弹、推进、泄压与切换视角使用原创合成音和上述 CC0 素材中的 Kenney 机械冲击、金属滑动及低频样本混音。整备、就绪、据点与结算提示为原创合成音。
+- 推进、升空、水花、光炮持续声和界面提示包含程序合成音。Web 43 变焦、换弹、推进、泄压与切换视角使用原创合成音和上述 CC0 素材中的 Kenney 机械冲击、金属滑动及低频样本混音。整备、就绪、据点与结算提示为原创合成音。
 
 ## 机体
 
@@ -39,7 +39,9 @@ V35 的 Jackal 单眼机甲在 Blender 中重新建模，使用原创深灰装�
 
 美咲的任务简报和目标指引使用 VOICEVOX:四国めたん。许岚的出击和击破回应使用 VOICEVOX:春日部つむぎ。台词为本游戏原创，用 [VOICEVOX](https://voicevox.hiroshiba.jp/) 离线合成并加入通话效果。两位声源的使用说明见 [四国めたん](https://www.zunko.jp/con_ongen_kiyaku.html) 和 [春日部つむぎ](https://voicevox.hiroshiba.jp/product/kasukabe_tsumugi/)。
 
-林澈与雷恩的日语对白使用 [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) 的 jm_kumo 声线，通过 [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) 和 [Misaki](https://github.com/hexgrad/misaki) 离线生成，并经调速、调音、动态压缩与无线电滤波处理。运行包只含声音片段。
+林澈少尉使用 [VOICEVOX:白上虎太郎](https://voicevox.hiroshiba.jp/product/shirakami_kotarou/)，采用普通和强调两种语调，配以无线电接通音。
+
+雷恩的日语对白使用 [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) 的 jm_kumo 声线，通过 [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) 和 [Misaki](https://github.com/hexgrad/misaki) 离线生成，并经调速、调音、动态压缩与无线电滤波处理。运行包只含声音片段。
 
 
 Web 版配乐压缩至 MP3 128 kbps。
