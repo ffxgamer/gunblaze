@@ -1,4 +1,4 @@
-# Gunblaze Web 39 · 资源说明
+# Gunblaze Web 40 · 资源说明
 
 ## 配乐
 
@@ -20,7 +20,7 @@ The data used in this project was obtained from mocap.cs.cmu.edu. The database w
 
 - [Gunshots，kurt](https://opengameart.org/content/gunshots)，CC0。使用 Unkown、22 Magnum 和 Black Powder 的录音片段，剪辑、变调、滤波和叠加。
 - [150 Combat Sound Effects，untamedpixels 整理](https://opengameart.org/content/150-combat-sound-effects)，CC0。选用 Cosmo Myzrail Gorynych、Kenney、lentikula 的样本制作机械、冲击、碎玻璃、发射和爆炸混音，来源表见 [CC0.txt](audio/v25/CC0.txt)。
-- 推进、升空、水花、光炮持续声和界面提示包含程序合成音。Web 39 变焦、换弹、推进、泄压与切换视角使用原创合成音和上述 CC0 素材中的 Kenney 机械冲击、金属滑动及低频样本混音。整备、就绪、据点与结算提示为原创合成音。
+- 推进、升空、水花、光炮持续声和界面提示包含程序合成音。Web 40 变焦、换弹、推进、泄压与切换视角使用原创合成音和上述 CC0 素材中的 Kenney 机械冲击、金属滑动及低频样本混音。整备、就绪、据点与结算提示为原创合成音。
 
 ## 机体
 
@@ -31,6 +31,12 @@ V29 的两台僚机复用机体组件和独立涂装。港区、集装箱与起�
 V31 的小型直升机、独立旋翼和尾桨由本项目的 Blender 脚本生成。机体比例基于已有模型调整，山地、松树与道路均由代码生成。
 
 V35 的 Jackal 单眼机甲在 Blender 中重新建模，使用原创深灰装甲、红色识别带与臂盾标记。截图来自 Godot 实机场景。
+
+## 驾驶员与通讯
+
+苍鹰小队的三名驾驶员均为原创虚构人物，头像图集由 OpenAI 图像生成工具创作。无线电台词为原创中文合成语音，通过 [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 的 [VITS Icefall AISHELL-3 多说话人模型](https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models) 离线合成，加入滤波、无线电接通声与动态处理。游戏只包含成品语音片段。
+
+训练数据来源为 [OpenSLR 93, AISHELL-3](https://www.openslr.org/93/)，数据集使用 Apache 2.0 许可。
 
 
 Web 版配乐压缩至 MP3 128 kbps。
