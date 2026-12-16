@@ -83,7 +83,12 @@ const labels = {'index.pck':'游戏资源','index.wasm':'游戏引擎'};
 const files = Object.keys(bytes);
 const names = {};
 const resumed = new Set();
-const total = files.reduce((a,k)=>a+config.fileSizes[k],0);
+const archive = {"size": 10054758, "digest": "2862a06f11ad1579c4ceb764f724013c1e62f8916d5d8d237fe5ee209c76f56e"};
+const engineName = 'index.wasm';
+class MissingArchive extends Error {}
+let packed = !offline && typeof DecompressionStream === 'function';
+const compressed = file => file === engineName && packed;
+const transferSize = file => compressed(file) ? archive.size : config.fileSizes[file];
 const mb = value => (value/1048576).toFixed(1);
 let failed = false, ready = false, rendered = false, scriptReady = false;
 let startupTimer;
@@ -104,11 +109,12 @@ function fail(e) {
 function progress() {
   if (failed || rendered || startupTimer) return;
   retry.hidden=offline;
+  const total = files.reduce((a,k)=>a+transferSize(k),0);
   const size = files.reduce((a,k)=>a+bytes[k],0);
   const pct = Math.floor(100*size/total);
   el('bar').style.width = pct+'%';
   el('percent').textContent = pct+'%';
-  const parts = files.map(k=>names[k] || labels[k]+(resumed.has(k)?' · 续传 ':' ')+mb(bytes[k])+' / '+mb(config.fileSizes[k])+' MB');
+  const parts = files.map(k=>names[k] || labels[k]+(resumed.has(k)?' · 续传 ':' ')+mb(bytes[k])+' / '+mb(transferSize(k))+' MB');
   el('help').textContent = parts.join('　·　');
   el('label').textContent = !navigator.onLine && !offline ? '正在尝试离线启动' :
     (size===total && !scriptReady ? '正在连接启动脚本' : (offline?'正在解压游戏':'正在读取游戏'));
@@ -153,6 +159,14 @@ window.addEventListener('error',e=>{if(e.error) fail(e.error);});
 canvas.addEventListener('webglcontextlost',()=>fail(new Error('浏览器的图形上下文已丢失。请关闭其他 3D 页面后重试。')));
 
 const address = file => file+'?gb='+checksums[file].slice(0,16);
+// Persist the compressed prefix separately. Cache completed modules under their
+// uncompressed hash so existing players can reuse the engine across releases.
+const transferURL = file => compressed(file) ? file+'.bin?gb='+archive.digest.slice(0,16) : address(file);
+async function unpack(file, data) {
+  if(!compressed(file)) return verified(file,data);
+  const stream=new Response(data).body.pipeThrough(new DecompressionStream('gzip'));
+  return verified(file,await new Response(stream).arrayBuffer());
+}
 async function verified(file, data) {
   if(data.byteLength!==config.fileSizes[file]) throw Error('文件下载不完整');
   if (window.crypto?.subtle) {
@@ -201,7 +215,7 @@ const resumeDB = new Promise(resolve=>{
   setTimeout(()=>resolve(null),800);
 });
 function parts(file,data) {
-  const key=address(file);
+  const key=transferURL(file);
   let saved=0, db;
   function write(clear=false, flush=false) {
     if(!db) return;
@@ -252,7 +266,7 @@ function parts(file,data) {
     // Clear obsolete unfinished versions of this file once its replacement is verified.
     try {
       const table=db.transaction('blocks','readwrite').objectStore('blocks');
-      const start=file+'?gb=';
+      const start=key.split('?')[0]+'?gb=';
       const req=table.openKeyCursor(IDBKeyRange.bound([start,0],[start+'~',0]));
       req.onsuccess=()=>{
         const row=req.result;
@@ -295,7 +309,7 @@ async function download(file) {
   const cached=offline?null:await Promise.race([local(file),pause(1600)]);
   if (cached) {
     names[file]=labels[file]+' · 已缓存';
-    bytes[file]=cached.byteLength;
+    bytes[file]=transferSize(file);
     progress();
     return cached;
   }
@@ -305,7 +319,20 @@ async function download(file) {
     progress();
     return verified(file,data);
   }
-  const size=config.fileSizes[file];
+  try {return await transfer(file);}
+  catch (error) {
+    if (!(error instanceof MissingArchive) || failed) throw error;
+    // Older hosts may have only the standard Godot module.
+    packed=false;
+    bytes[file]=0;
+    resumed.delete(file);
+    names[file]=labels[file]+' · 切换备用文件';
+    progress();
+    return transfer(file);
+  }
+}
+async function transfer(file) {
+  const size=transferSize(file);
   const data=new Uint8Array(size);
   const partial=parts(file,data);
   await partial.restore();
@@ -327,7 +354,7 @@ async function download(file) {
         if (offset<size) {
           if(offset) {names[file]=labels[file]+' · 续传 '+mb(offset)+' MB';progress();}
           const headers=offset ? {Range:'bytes='+offset+'-'} : {};
-          const url=address(file)+(i?'&retry='+Date.now():'');
+          const url=transferURL(file)+(i?'&retry='+Date.now():'');
           const r=await fetch(url,{headers,signal:job.controller.signal,cache:i||offset?'reload':'default'});
           if (r.status===206) {
             if(offset)resumed.add(file);
@@ -339,6 +366,7 @@ async function download(file) {
             // Hosts without byte ranges send a full response. Never append it to the prefix.
             bytes[file]=0;
           } else {
+            if(compressed(file) && [403,404,410].includes(r.status)) throw new MissingArchive();
             if(r.status===416){bytes[file]=0;partial.clear();}
             throw Error('HTTP '+r.status);
           }
@@ -361,15 +389,17 @@ async function download(file) {
           }
         }
         if(bytes[file]!==size)throw Error('传输提前结束');
-        try { await verified(file,data); }
+        let decoded;
+        try { decoded=await unpack(file,data); }
         catch(e) {bytes[file]=0;partial.clear();throw e;}
         names[file]=labels[file]+' · 就绪';
         progress();
         partial.flush();
         partial.prune();
-        remember(file,data).then(ok=>{if(ok)partial.clear();}).catch(()=>{});
-        return data;
+        remember(file,decoded).then(ok=>{if(ok)partial.clear();}).catch(()=>{});
+        return decoded;
       } catch(e) {
+        if(e instanceof MissingArchive) {job.controller.abort();throw e;}
         reason=job.controller.signal.aborted?'连接中断':errorText(e);
         job.controller.abort();
         partial.flush();
@@ -428,4 +458,3 @@ boot().catch(fail);
 </script>
 </body>
 </html>
-
