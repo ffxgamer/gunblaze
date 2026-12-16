@@ -1,12 +1,12 @@
-# Gunblaze Web 38 · 资源说明
+# Gunblaze Web 39 · 资源说明
 
 ## 配乐
 
-- 整备界面使用 [Slow Burn](https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1100609) by Kevin MacLeod (incompetech.com)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
-- 常规交战使用 [Jump Higher Run Faster (Jump & Run Miniboss Mix)](https://opengameart.org/content/jump-higher-run-faster-jump-run-miniboss-mix) by bart, [OpenGameArt.org](https://opengameart.org/)，[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。原曲从 Ogg 转为 MP3。
-- 撤离及发射场战斗使用 [Take the Lead](https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1100695) by Kevin MacLeod (incompetech.com)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
+- 整备与出击镜头使用 Vitalezzz 的 [Plains of Luminescence](https://opengameart.org/content/plains-of-luminescence)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。
+- 常规战斗使用 HitCtrl 的 [The Battle of Atheria](https://opengameart.org/content/battle-music-the-battle-of-atheria)，[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。
+- 发射场与撤离阶段使用 MintoDog 的 [Heavy Boss Battle 1](https://opengameart.org/content/heavy-boss-battle-1)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。
 
-三首作品在游戏内循环、调节音量、随战况交叉淡入淡出，并在主要音效播放时短暂降低音量。
+三首原曲均调整电平并转码为 128 kbps MP3。游戏内循环播放并随任务阶段交叉淡入淡出，操作反馈响起时短暂降低背景音乐音量。
 
 ## 动捕
 
@@ -20,7 +20,7 @@ The data used in this project was obtained from mocap.cs.cmu.edu. The database w
 
 - [Gunshots，kurt](https://opengameart.org/content/gunshots)，CC0。使用 Unkown、22 Magnum 和 Black Powder 的录音片段，剪辑、变调、滤波和叠加。
 - [150 Combat Sound Effects，untamedpixels 整理](https://opengameart.org/content/150-combat-sound-effects)，CC0。选用 Cosmo Myzrail Gorynych、Kenney、lentikula 的样本制作机械、冲击、碎玻璃、发射和爆炸混音，来源表见 [CC0.txt](audio/v25/CC0.txt)。
-- 推进、升空、水花、光炮持续声和界面提示包含程序合成音。
+- 推进、升空、水花、光炮持续声和界面提示包含程序合成音。Web 39 变焦、换弹、推进、泄压与切换视角使用原创合成音和上述 CC0 素材中的 Kenney 机械冲击、金属滑动及低频样本混音。整备、就绪、据点与结算提示为原创合成音。
 
 ## 机体
 
@@ -33,7 +33,7 @@ V31 的小型直升机、独立旋翼和尾桨由本项目的 Blender 脚本生�
 V35 的 Jackal 单眼机甲在 Blender 中重新建模，使用原创深灰装甲、红色识别带与臂盾标记。截图来自 Godot 实机场景。
 
 
-Web 版配乐压缩至 MP3 112 kbps。
+Web 版配乐压缩至 MP3 128 kbps。
 Noto Sans SC (Google Fonts), subset for the game UI, weight 540.
 https://github.com/google/fonts/tree/main/ofl/notosanssc
 
