@@ -34,10 +34,13 @@ a{color:inherit} #legal{position:absolute;bottom:2%;right:2%;font-size:1cqw}
  body:after{content:'↻   请横屏游玩 GUNBLAZE';position:fixed;top:18%;width:100%;text-align:center;color:#7ff7e1;font-size:4vw;pointer-events:none}
 }
 #ident{position:fixed;inset:0;z-index:5;background:#000;color:#fff;display:grid;place-items:center;user-select:none}
-#ident span{grid-area:1/1;font-weight:900;font-size:min(9vw,17vh);letter-spacing:.085em;padding-left:.085em;animation:brand 2.38s forwards}
-#ident span+span{font-weight:400;font-size:min(3.25vw,7vh);letter-spacing:.055em;animation:credit 1.68s 2.5s both}
-@keyframes brand{0%,84%{opacity:1}100%{opacity:0}}
-@keyframes credit{0%,100%{opacity:0}17%,80%{opacity:1}}
+#ident span{grid-area:1/1;font-weight:900;font-size:min(9vw,17vh);letter-spacing:.085em;padding-left:.085em;animation:brand 2s forwards}
+#ident span+span{font-weight:400;font-size:min(3.25vw,7vh);letter-spacing:.055em;animation:credit 2s 3s both}
+@keyframes brand{0%,92%{opacity:1}100%{opacity:0}}
+@keyframes credit{0%,100%{opacity:0}8%,92%{opacity:1}}
+#retry{position:absolute;bottom:10%;right:4%;padding:.85em 1.4em;background:#071a2dcc;border:1px solid #7ff7e1;border-radius:4px;font:600 max(12px,1.4cqw) Arial;color:#a7fff4;cursor:pointer}
+#retry:active{background:#7ff7e1;color:#031224}
+#retry:disabled{opacity:.4}
 </style>
 </head>
 <body>
@@ -47,18 +50,19 @@ const opening = new Promise(resolve => {
   setTimeout(() => {
     document.getElementById('ident').remove();
     resolve();
-  }, 4580);
+  }, 6000);
 });
 </script>
 <main>
 <canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="GUNBLAZE 潮汐防线游戏画面">请使用支持 WebGL 2 的浏览器。</canvas>
 <div id="cover">
-<section><b>PACIFIC FRONT　 /　 WEB 43</b><h1>GUNBLAZE</h1><h2>潮汐防线　 /　 海岸作战</h2></section>
+<section><b>PACIFIC FRONT　 /　 WEB 44</b><h1>GUNBLAZE</h1><h2>潮汐防线　 /　 海岸作战</h2></section>
 <footer>
 <div id="state"><span id="label">正在读取游戏</span><span id="percent">0%</span></div>
 <div class="track"><div id="bar"></div></div>
 <div id="help">电脑键鼠操作　 ·　 L 全屏　 /　 P 暂停　 /　 M 音乐</div>
 </footer>
+<button id="retry" type="button" hidden>立即重连</button>
 <a href="credits.txt" target="_blank" rel="noopener" id="legal">制作与授权</a>
 </div>
 </main>
@@ -67,8 +71,8 @@ const opening = new Promise(resolve => {
 // This script is inlined before shipping. Start all three requests while the ident is playing.
 (() => {
 'use strict';
-const config = {"args":[],"canvasResizePolicy":1,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":16588316,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-const checksums = {"index.js": "513e44fff22f3f8b772968f50ecd83fa17c8fac1b2e26f3d750e76d4ded9e236", "index.wasm": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0", "index.pck": "09d3f6d0600511a51400bf063081f443316e744dfd616f08286a597d22860d25"};
+const config = {"args":[],"canvasResizePolicy":1,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":16622296,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const checksums = {"index.js": "513e44fff22f3f8b772968f50ecd83fa17c8fac1b2e26f3d750e76d4ded9e236", "index.wasm": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0", "index.pck": "2f71a330ce2a7f77b47913936655ce7b394aeea3aa47c86d4f9d265a1b001f08"};
 const el = id => document.getElementById(id);
 const canvas = el('canvas');
 const cover = el('cover');
@@ -78,6 +82,7 @@ const bytes = {'index.pck':0, 'index.wasm':0};
 const labels = {'index.pck':'游戏资源','index.wasm':'游戏引擎'};
 const files = Object.keys(bytes);
 const names = {};
+const resumed = new Set();
 const total = files.reduce((a,k)=>a+config.fileSizes[k],0);
 const mb = value => (value/1048576).toFixed(1);
 let failed = false, ready = false, rendered = false, scriptReady = false;
@@ -88,23 +93,22 @@ function errorText(e) { return String(e?.message || e || '启动中断').slice(0
 function fail(e) {
   if (failed || ready || rendered) return;
   failed = true;
+  retry.hidden=false;
+  retry.textContent='继续加载';
   clearTimeout(startupTimer);
   console.error(e);
   el('label').textContent = '启动中断';
   el('percent').textContent = '';
   el('help').textContent = errorText(e) + '　';
-  const a = document.createElement('a');
-  a.href = location.href;
-  a.textContent = '重新连接';
-  el('help').append(a);
 }
 function progress() {
   if (failed || rendered || startupTimer) return;
+  retry.hidden=offline;
   const size = files.reduce((a,k)=>a+bytes[k],0);
   const pct = Math.floor(100*size/total);
   el('bar').style.width = pct+'%';
   el('percent').textContent = pct+'%';
-  const parts = files.map(k=>names[k] || labels[k]+' '+mb(bytes[k])+' / '+mb(config.fileSizes[k])+' MB');
+  const parts = files.map(k=>names[k] || labels[k]+(resumed.has(k)?' · 续传 ':' ')+mb(bytes[k])+' / '+mb(config.fileSizes[k])+' MB');
   el('help').textContent = parts.join('　·　');
   el('label').textContent = !navigator.onLine && !offline ? '正在尝试离线启动' :
     (size===total && !scriptReady ? '正在连接启动脚本' : (offline?'正在解压游戏':'正在读取游戏'));
@@ -113,6 +117,7 @@ function startTimer(label) {
   clearTimeout(startupTimer);
   el('label').textContent=label;
   el('help').textContent=hint;
+  retry.textContent="重启游戏";
   startupTimer=setTimeout(()=>fail(new Error(label+'超时。请关闭多余的游戏页面后重试。')),45000);
 }
 window.gunblazeReady = async () => {
@@ -180,9 +185,114 @@ async function remember(file,data) {
     const uri=new URL(key.url);
     if (uri.pathname===path.pathname && uri.search!==path.search) await bucket.delete(key);
   }
+  return true;
 }
+// Partial transfers survive a reload. Store decoded bytes, matching the offset
+// used by identity-encoded HTTP range responses for these two static files.
+const BLOCK = 256*1024;
+const resumeDB = new Promise(resolve=>{
+  if(offline) return resolve(null);
+  try {
+    const op=indexedDB.open('gunblaze-transfers',1);
+    op.onupgradeneeded=()=>op.result.createObjectStore('blocks');
+    op.onsuccess=()=>resolve(op.result);
+    op.onerror=op.onblocked=()=>resolve(null);
+  } catch {resolve(null);}
+  setTimeout(()=>resolve(null),800);
+});
+function parts(file,data) {
+  const key=address(file);
+  let saved=0, db;
+  function write(clear=false, flush=false) {
+    if(!db) return;
+    try {
+      const tx=db.transaction('blocks','readwrite',{durability:'relaxed'});
+      const table=tx.objectStore('blocks');
+      if(clear) {
+        table.delete(IDBKeyRange.bound([key,0],[key,data.length]));
+        saved=0;
+      } else {
+        while(saved<bytes[file]) {
+          const end=Math.min(data.length,saved+BLOCK);
+          if(end>bytes[file] && !flush) break;
+          table.put(data.slice(saved,Math.min(end,bytes[file])),[key,saved]);
+          if(end>bytes[file]) break;
+          saved=end;
+        }
+      }
+      tx.onabort=()=>{db=null;};
+    } catch {db=null;}
+  }
+  async function restore() {
+    db=await resumeDB;
+    if(!db) return;
+    try {
+      await new Promise(resolve=>{
+        const tx=db.transaction('blocks','readonly');
+        const req=tx.objectStore('blocks').openCursor(IDBKeyRange.bound([key,0],[key,data.length]));
+        let finished=false;
+        const stop=()=>{finished=true; resolve();};
+        tx.onabort=tx.oncomplete=stop;
+        setTimeout(stop,2000);
+        req.onsuccess=()=>{
+          const c=req.result;
+          if(finished || !c || c.key[1]!==bytes[file]) return;
+          const chunk=c.value;
+          if(!(chunk instanceof Uint8Array) || chunk.length>BLOCK || bytes[file]+chunk.length>data.length) return;
+          data.set(chunk,bytes[file]);
+          bytes[file]+=chunk.length;
+          if(chunk.length===BLOCK) saved=bytes[file];
+          c.continue();
+        };
+      });
+    } catch {db=null;}
+  }
+  function prune() {
+    if(!db)return;
+    // Clear obsolete unfinished versions of this file once its replacement is verified.
+    try {
+      const table=db.transaction('blocks','readwrite').objectStore('blocks');
+      const start=file+'?gb=';
+      const req=table.openKeyCursor(IDBKeyRange.bound([start,0],[start+'~',0]));
+      req.onsuccess=()=>{
+        const row=req.result;
+        if(!row)return;
+        if(row.key[0]!==key) table.delete(row.primaryKey);
+        row.continue();
+      };
+    } catch { /* Best-effort cleanup on restricted browsers. */ }
+  }
+  return {restore,prune,clear:()=>write(true),checkpoint:()=>{if(bytes[file]-saved>=BLOCK)write();},flush:()=>write(false,true)};
+}
+const active=new Map();
+const retry=el('retry');
+function retrySlow() {
+  if (failed || startupTimer || !active.size) {location.reload();return;}
+  // Leave the healthy transfer alone.
+  const slow=[...active.values()].sort((a,b)=>a.last-b.last)[0];
+  slow.controller.abort();
+  retry.disabled=true;
+  setTimeout(()=>{retry.disabled=false;},800);
+}
+retry.onclick=retrySlow;
+window.addEventListener('online',()=>{
+  if(!failed && !rendered) for (const job of active.values()) {
+    if(performance.now()-job.last>1000) job.controller.abort();
+  }
+});
+const monitor=setInterval(()=>{
+  if(failed || rendered){clearInterval(monitor);return;}
+  for (const [file,job] of active) {
+    const idle=Math.floor((performance.now()-job.last)/1000);
+    if(idle>=3) {
+      names[file]=labels[file]+' · '+Math.max(0,10-idle)+' 秒后重连';
+      progress();
+    }
+    if(idle>=10)job.controller.abort();
+  }
+},450);
 async function download(file) {
-  const cached=await Promise.race([local(file),pause(1600)]);
+  const cached=offline?null:await Promise.race([local(file),pause(1600)]);
   if (cached) {
     names[file]=labels[file]+' · 已缓存';
     bytes[file]=cached.byteLength;
@@ -197,46 +307,79 @@ async function download(file) {
   }
   const size=config.fileSizes[file];
   const data=new Uint8Array(size);
+  const partial=parts(file,data);
+  await partial.restore();
+  const stash=()=>partial.flush();
+  document.addEventListener('visibilitychange',stash);
+  window.addEventListener('pagehide',stash);
   let reason;
-  for(let i=0;i<3 && !failed;i++) {
-    if(i) {
-      names[file]=labels[file]+' · 重连 '+i+'/2';
-      progress();
-      await pause(350*i);
-    }
-    const controller=new AbortController();
-    let timer;
-    const watchdog=()=>{
-      clearTimeout(timer);
-      timer=setTimeout(()=>controller.abort(),15000);
-    };
-    try {
-      watchdog();
-      const url=address(file)+(i?'&retry='+Date.now():'');
-      const r=await fetch(url,{signal:controller.signal,cache:i?'reload':'default'});
-      if (!r.ok) throw Error('HTTP '+r.status);
-      delete names[file];
-      bytes[file]=0;
-      const reader=r.body.getReader();
-      while (true) {
-        const {value,done}=await reader.read();
-        if (done) break;
-        watchdog();
-        if (bytes[file]+value.length>size) throw Error('文件大小不符');
-        data.set(value, bytes[file]);
-        bytes[file]+=value.length;
+  try {
+    for(let i=0;i<5 && !failed;i++) {
+      if(i) {
+        names[file]=labels[file]+' · 重连 '+i+'/4';
         progress();
+        await pause(400*i);
       }
-      clearTimeout(timer);
-      await verified(file,data);
-      remember(file,data).catch(()=>{});
-      return data;
-    } catch (e) {
-      reason=controller.signal.aborted?'连续 15 秒未收到数据':errorText(e);
-      controller.abort();
-    } finally {clearTimeout(timer);}
+      const job={last:performance.now(),controller:new AbortController()};
+      active.set(file,job);
+      try {
+        const offset=bytes[file];
+        if (offset<size) {
+          if(offset) {names[file]=labels[file]+' · 续传 '+mb(offset)+' MB';progress();}
+          const headers=offset ? {Range:'bytes='+offset+'-'} : {};
+          const url=address(file)+(i?'&retry='+Date.now():'');
+          const r=await fetch(url,{headers,signal:job.controller.signal,cache:i||offset?'reload':'default'});
+          if (r.status===206) {
+            if(offset)resumed.add(file);
+            if (r.headers.get('Content-Range')!=='bytes '+offset+'-'+(size-1)+'/'+size) {
+              bytes[file]=0;partial.clear();throw Error('续传范围不符');
+            }
+          } else if(r.status===200) {
+            resumed.delete(file);
+            // Hosts without byte ranges send a full response. Never append it to the prefix.
+            bytes[file]=0;
+          } else {
+            if(r.status===416){bytes[file]=0;partial.clear();}
+            throw Error('HTTP '+r.status);
+          }
+          const reader=r.body.getReader();
+          while(true) {
+            const {value,done}=await reader.read();
+            if(done)break;
+            job.last=performance.now();
+            if(bytes[file]+value.length>size) {
+              bytes[file]=0;partial.clear();throw Error('文件大小不符');
+            }
+            data.set(value,bytes[file]);
+            bytes[file]+=value.length;
+            delete names[file];
+            partial.checkpoint();
+            if(job.last-(job.painted||0)>85 || bytes[file]===size) {
+              job.painted=job.last;
+              progress();
+            }
+          }
+        }
+        if(bytes[file]!==size)throw Error('传输提前结束');
+        try { await verified(file,data); }
+        catch(e) {bytes[file]=0;partial.clear();throw e;}
+        names[file]=labels[file]+' · 就绪';
+        progress();
+        partial.flush();
+        partial.prune();
+        remember(file,data).then(ok=>{if(ok)partial.clear();}).catch(()=>{});
+        return data;
+      } catch(e) {
+        reason=job.controller.signal.aborted?'连接中断':errorText(e);
+        job.controller.abort();
+        partial.flush();
+      } finally {active.delete(file);}
+    }
+    throw Error(labels[file]+'连接失败 · '+reason);
+  } finally {
+    document.removeEventListener('visibilitychange',stash);
+    window.removeEventListener('pagehide',stash);
   }
-  throw Error(labels[file]+'下载失败 · '+reason);
 }
 async function script() {
   if (offline) return;
@@ -244,7 +387,7 @@ async function script() {
     if (typeof Engine!=='undefined') return;
     const loaded=await new Promise(resolve=>{
       const tag=document.createElement('script');
-      const timer=setTimeout(()=>{tag.remove();resolve(false);},12000);
+      const timer=setTimeout(()=>{tag.remove();resolve(false);},10000);
       tag.onload=()=>{clearTimeout(timer);resolve(true);};
       tag.onerror=()=>{clearTimeout(timer);tag.remove();resolve(false);};
       tag.src=address('index.js')+(i?'&retry='+Date.now():'');
@@ -255,7 +398,7 @@ async function script() {
   throw Error('游戏启动脚本下载失败。请确认网络连接。');
 }
 async function boot() {
-  if (!offline && location.protocol==='file:') throw Error('请打开单文件版 Gunblaze-43-Play.html，或通过网页地址启动。');
+  if (!offline && location.protocol==='file:') throw Error('请打开单文件版 Gunblaze-44-Play.html，或通过网页地址启动。');
   progress();
   const pending = {};
   for(const file of files) {
