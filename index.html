@@ -39,7 +39,7 @@ a{color:inherit} #legal{position:absolute;bottom:2%;right:2%;font-size:1cqw}
 <main>
 <canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="GUNBLAZE 潮汐防线游戏画面">请使用支持 WebGL 2 的浏览器。</canvas>
 <div id="cover">
-<section><b>PACIFIC FRONT　 /　 WEB 40</b><h1>GUNBLAZE</h1><h2>潮汐防线　 /　 海岸作战</h2></section>
+<section><b>PACIFIC FRONT　 /　 WEB 41</b><h1>GUNBLAZE</h1><h2>潮汐防线　 /　 海岸作战</h2></section>
 <footer>
 <div id="state"><span id="label">正在加载作战区域</span><span id="percent">0%</span></div>
 <div class="track"><div id="bar"></div></div>
@@ -54,7 +54,7 @@ a{color:inherit} #legal{position:absolute;bottom:2%;right:2%;font-size:1cqw}
 const el = id => document.getElementById(id);
 const canvas = el('canvas');
 window.gunblazeTouch = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && !matchMedia('(any-pointer:fine)').matches);
-if (window.gunblazeTouch) el('help').textContent = '横屏游玩  ·  同向双推加速  /  双击空白开镜  /  按住跳跃升空';
+if (window.gunblazeTouch) el('help').textContent = '横屏游玩  ·  同向双推加速  /  双击空白开镜  /  飞翼键点按起降';
 let ready = false;
 function failed(error) {
   console.error(error);
@@ -94,7 +94,7 @@ async function boot() {
   if (typeof Engine==='undefined') throw Error('未找到游戏引擎，请检查文件是否完整。');
   const missing = Engine.getMissingFeatures({threads:false});
   if (missing.length) throw Error('请使用支持 WebGL 2 的浏览器，通过 HTTPS 或本地版打开。 '+missing.join(' / '));
-  const engine = new Engine({"args":[],"canvasResizePolicy":1,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":11861620,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+  const engine = new Engine({"args":[],"canvasResizePolicy":1,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":13409976,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
   await engine.startGame({
     canvas,
     onProgress(current,total) {
