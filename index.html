@@ -33,13 +33,27 @@ a{color:inherit} #legal{position:absolute;bottom:2%;right:2%;font-size:1cqw}
 @media (pointer:coarse) and (orientation:portrait) {
  body:after{content:'↻   请横屏游玩 GUNBLAZE';position:fixed;top:18%;width:100%;text-align:center;color:#7ff7e1;font-size:4vw;pointer-events:none}
 }
+#ident{position:fixed;inset:0;z-index:5;background:#000;color:#fff;display:grid;place-items:center;user-select:none}
+#ident span{grid-area:1/1;font-weight:900;font-size:min(9vw,17vh);letter-spacing:.085em;padding-left:.085em;animation:brand 2.38s forwards}
+#ident span+span{font-weight:400;font-size:min(3.25vw,7vh);letter-spacing:.055em;animation:credit 1.68s 2.5s both}
+@keyframes brand{0%,84%{opacity:1}100%{opacity:0}}
+@keyframes credit{0%,100%{opacity:0}17%,80%{opacity:1}}
 </style>
 </head>
 <body>
+<div id="ident"><span>GUNBLAZE</span><span>powered by pengwenming</span></div>
+<script>
+const opening = new Promise(resolve => {
+  setTimeout(() => {
+    document.getElementById('ident').remove();
+    setTimeout(resolve, 420);
+  }, 4580);
+});
+</script>
 <main>
 <canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="GUNBLAZE 潮汐防线游戏画面">请使用支持 WebGL 2 的浏览器。</canvas>
 <div id="cover">
-<section><b>PACIFIC FRONT　 /　 WEB 41</b><h1>GUNBLAZE</h1><h2>潮汐防线　 /　 海岸作战</h2></section>
+<section><b>PACIFIC FRONT　 /　 WEB 42</b><h1>GUNBLAZE</h1><h2>潮汐防线　 /　 海岸作战</h2></section>
 <footer>
 <div id="state"><span id="label">正在加载作战区域</span><span id="percent">0%</span></div>
 <div class="track"><div id="bar"></div></div>
@@ -67,7 +81,8 @@ function failed(error) {
   retry.textContent = '重新加载';
   el('help').append(retry);
 }
-window.gunblazeReady = () => {
+window.gunblazeReady = async () => {
+  await opening;
   ready = true;
   el('cover').hidden = true;
   canvas.focus();
@@ -82,6 +97,7 @@ window.toggleGameFullscreen = async () => {
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
 window.addEventListener('keydown',e=>{
+  if (!ready) {e.stopImmediatePropagation(); return;}
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.code==='KeyL' && !e.repeat) {
     e.stopImmediatePropagation();
@@ -94,7 +110,7 @@ async function boot() {
   if (typeof Engine==='undefined') throw Error('未找到游戏引擎，请检查文件是否完整。');
   const missing = Engine.getMissingFeatures({threads:false});
   if (missing.length) throw Error('请使用支持 WebGL 2 的浏览器，通过 HTTPS 或本地版打开。 '+missing.join(' / '));
-  const engine = new Engine({"args":[],"canvasResizePolicy":1,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":13409976,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+  const engine = new Engine({"args":[],"canvasResizePolicy":1,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":16591948,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
   await engine.startGame({
     canvas,
     onProgress(current,total) {
