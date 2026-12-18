@@ -56,7 +56,7 @@ const opening = new Promise(resolve => {
 <main>
 <canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="GUNBLAZE 潮汐防线游戏画面">请使用支持 WebGL 2 的浏览器。</canvas>
 <div id="cover">
-<section><b>PACIFIC FRONT　 /　 WEB 55</b><h1>GUNBLAZE</h1><h2>潮汐防线　 /　 海岸作战</h2></section>
+<section><b>PACIFIC FRONT　 /　 WEB 56</b><h1>GUNBLAZE</h1><h2>潮汐防线　 /　 海岸作战</h2></section>
 <footer>
 <div id="state"><span id="label">正在读取游戏</span><span id="percent">0%</span></div>
 <div class="track"><div id="bar"></div></div>
@@ -71,8 +71,8 @@ const opening = new Promise(resolve => {
 // This script is inlined before shipping. Start all three requests while the ident is playing.
 (() => {
 'use strict';
-const config = {"args":[],"canvasResizePolicy":1,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":16751600,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-const checksums = {"index.js": "cf3342f770d03724e8d0ff7a78dabde313deed7c9558bdd476019c1e036547fe", "index.wasm": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0", "index.pck": "ef143e96a2fd0a47946539016614ef562f088745c369ec90aaeccb39a503ee45"};
+const config = {"args":[],"canvasResizePolicy":1,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":19193424,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const checksums = {"index.js": "cf3342f770d03724e8d0ff7a78dabde313deed7c9558bdd476019c1e036547fe", "index.wasm": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0", "index.pck": "79fb07be6bbd87c97a436f09aecb470483109347028f69f81f7b43a061af45db"};
 const el = id => document.getElementById(id);
 const canvas = el('canvas');
 const cover = el('cover');
@@ -428,7 +428,7 @@ async function script() {
   throw Error('游戏启动脚本下载失败。请确认网络连接。');
 }
 async function boot() {
-  if (!offline && location.protocol==='file:') throw Error('请打开单文件版 Gunblaze-55-Play.html，或通过网页地址启动。');
+  if (!offline && location.protocol==='file:') throw Error('请打开单文件版 Gunblaze-56-Play.html，或通过网页地址启动。');
   progress();
   const pending = {};
   for(const file of files) {
