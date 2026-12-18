@@ -1,15 +1,23 @@
-# Gunblaze Web 44 · 资源说明
+# Gunblaze Web 55 · 资源说明
 
 ## 配乐
 
 - 选关、简报、整备和机库步行使用 Umplix 的 [Rock Theme #3](https://opengameart.org/content/rock-theme-3)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。
-- 标题及主菜单使用 Vitalezzz 的 [Plains of Luminescence](https://opengameart.org/content/plains-of-luminescence)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。
+- 标题及主菜单使用 Basil 的 [Prepare to fight](https://opengameart.org/content/prepare-to-fight)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。
 - 常规战斗使用 HitCtrl 的 [The Battle of Atheria](https://opengameart.org/content/battle-music-the-battle-of-atheria)，[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。
 - 发射场与撤离阶段使用 MintoDog 的 [Heavy Boss Battle 1](https://opengameart.org/content/heavy-boss-battle-1)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。
 
 四首原曲均调整电平并转码为 128 kbps MP3。游戏内循环播放并随任务阶段交叉淡入淡出，操作反馈响起时短暂降低背景音乐音量。
 
 ## 动捕
+
+V54 使用了 [Adobe Mixamo](https://www.mixamo.com/) 的 16 段动作。
+
+- [持枪跑步](https://www.mixamo.com/#/?limit=96&page=1&query=soldier+run&type=Motion%2CMotionPack)使用 Run Forward、Run Forward Right、Run Right、Run Backward Right、Run Backward、Run Backward Left、Run Left 和 Run Forward Left。按移动方向混合相邻的两个步态，平移由游戏控制。
+- [剑击](https://www.mixamo.com/#/?limit=96&page=1&query=sword+slash&type=Motion%2CMotionPack)使用 Sword And Shield Slash、Stable Sword Outward Slash 和 [Great Sword Jump Attack](https://www.mixamo.com/#/?query=great+sword+jump+attack&type=Motion%2CMotionPack)，顺序为纵斩、横劈、跳劈。剑臂动作镜像到左手，机体的起跳、落地和碰撞由游戏控制。
+- 机库出击使用 Walk Forward。换弹、起跳、飞行和落地分别使用 Reloading、Jump Up、Jump Loop 和 Jump Down。
+
+游戏使用投影到装甲关节的局部控制曲线，结合程序化脚底定位、惯性和瞄准。运行包不含原始 FBX 或 Mixamo 角色模型。
 
 The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 
@@ -20,8 +28,8 @@ The data used in this project was obtained from mocap.cs.cmu.edu. The database w
 ## 音效
 
 - [Gunshots，kurt](https://opengameart.org/content/gunshots)，CC0。使用 Unkown、22 Magnum 和 Black Powder 的录音片段，剪辑、变调、滤波和叠加。
-- [150 Combat Sound Effects，untamedpixels 整理](https://opengameart.org/content/150-combat-sound-effects)，CC0。选用 Cosmo Myzrail Gorynych、Kenney、lentikula 的样本制作机械、冲击、碎玻璃、发射和爆炸混音，来源表见 [CC0.txt](audio/v25/CC0.txt)。
-- 推进、升空、水花、光炮持续声和界面提示包含程序合成音。Web 44 脚步、变焦、换弹、推进、泄压与切换视角使用原创合成音和上述 CC0 素材中的 Kenney 机械冲击、金属滑动及低频样本混音。整备、就绪、据点与结算提示为原创合成音。
+- [150 Combat Sound Effects，untamedpixels 整理](https://opengameart.org/content/150-combat-sound-effects)，CC0。选用 Cosmo Myzrail Gorynych、Kenney、lentikula 的样本制作机械、冲击、碎玻璃、发射和爆炸混音，来源表见 [CC0.txt](audio/v25/CC0.txt)。座舱枪机声 cycle.wav 由现有 eject 和 seat 两段音效重新剪辑、滤波与混合。
+- 推进、升空、水花、光炮持续声和界面提示包含程序合成音。V44 脚步、变焦、换弹、推进、泄压与切换视角使用原创合成音和上述 CC0 素材中的 Kenney 机械冲击、金属滑动及低频样本混音。整备、就绪、据点与结算提示为原创合成音。
 
 ## 机体
 
@@ -37,11 +45,13 @@ V35 的 Jackal 单眼机甲在 Blender 中重新建模，使用原创深灰装�
 
 管制员美咲与苍鹰小队三位驾驶员均为原创虚构人物，半身像与头像由 OpenAI 图像生成工具创作。标题机体半身像根据玩家提供的实物机体照片制作，镜头围绕带表面起伏的网格运动。
 
-美咲的任务简报和目标指引使用 VOICEVOX:四国めたん。许岚的出击和击破回应使用 VOICEVOX:春日部つむぎ。台词为本游戏原创，用 [VOICEVOX](https://voicevox.hiroshiba.jp/) 离线合成并加入通话效果。两位声源的使用说明见 [四国めたん](https://www.zunko.jp/con_ongen_kiyaku.html) 和 [春日部つむぎ](https://voicevox.hiroshiba.jp/product/kasukabe_tsumugi/)。
+美咲的任务简报、目标指引和搜打撤模式的六段行动广播使用 VOICEVOX:四国めたん。许岚的出击和击破回应使用 VOICEVOX:春日部つむぎ。台词为本游戏原创，用 [VOICEVOX](https://voicevox.hiroshiba.jp/) 离线合成并加入通话效果。两位声源的使用说明见 [四国めたん](https://www.zunko.jp/con_ongen_kiyaku.html) 和 [春日部つむぎ](https://voicevox.hiroshiba.jp/product/kasukabe_tsumugi/)。
 
-林澈少尉使用 [VOICEVOX:玄野武宏](https://voicevox.hiroshiba.jp/product/kurono_takehiro/)，采用普通语调，配以无线电接通音。
+林澈少尉使用 [VOICEVOX:剣崎雌雄](https://voicevox.hiroshiba.jp/product/kenzaki_mesuo/)，按出击、守桥和试飞分别配音，保留轻微的座舱反射和无线电接通音。
 
 雷恩的日语对白使用 [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) 的 jm_kumo 声线，通过 [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) 和 [Misaki](https://github.com/hexgrad/misaki) 离线生成，并经调速、调音、动态压缩与无线电滤波处理。运行包只含声音片段。
+
+世界地图使用 [Natural Earth 1:110m Land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) 公有领域地理数据，采用等距圆柱投影。
 
 
 Web 版配乐压缩至 MP3 128 kbps。

@@ -44,7 +44,7 @@ a{color:inherit} #legal{position:absolute;bottom:2%;right:2%;font-size:1cqw}
 </style>
 </head>
 <body>
-<div id="ident"><span>GUNBLAZE</span><span>powered by pengwenming</span></div>
+<div id="ident"><span>GUNBLAZE</span><span>powered by pwm</span></div>
 <script>
 const opening = new Promise(resolve => {
   setTimeout(() => {
@@ -56,7 +56,7 @@ const opening = new Promise(resolve => {
 <main>
 <canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="GUNBLAZE 潮汐防线游戏画面">请使用支持 WebGL 2 的浏览器。</canvas>
 <div id="cover">
-<section><b>PACIFIC FRONT　 /　 WEB 44</b><h1>GUNBLAZE</h1><h2>潮汐防线　 /　 海岸作战</h2></section>
+<section><b>PACIFIC FRONT　 /　 WEB 55</b><h1>GUNBLAZE</h1><h2>潮汐防线　 /　 海岸作战</h2></section>
 <footer>
 <div id="state"><span id="label">正在读取游戏</span><span id="percent">0%</span></div>
 <div class="track"><div id="bar"></div></div>
@@ -71,8 +71,8 @@ const opening = new Promise(resolve => {
 // This script is inlined before shipping. Start all three requests while the ident is playing.
 (() => {
 'use strict';
-const config = {"args":[],"canvasResizePolicy":1,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":16622296,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-const checksums = {"index.js": "513e44fff22f3f8b772968f50ecd83fa17c8fac1b2e26f3d750e76d4ded9e236", "index.wasm": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0", "index.pck": "2f71a330ce2a7f77b47913936655ce7b394aeea3aa47c86d4f9d265a1b001f08"};
+const config = {"args":[],"canvasResizePolicy":1,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":16751600,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const checksums = {"index.js": "cf3342f770d03724e8d0ff7a78dabde313deed7c9558bdd476019c1e036547fe", "index.wasm": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0", "index.pck": "ef143e96a2fd0a47946539016614ef562f088745c369ec90aaeccb39a503ee45"};
 const el = id => document.getElementById(id);
 const canvas = el('canvas');
 const cover = el('cover');
@@ -93,7 +93,7 @@ const mb = value => (value/1048576).toFixed(1);
 let failed = false, ready = false, rendered = false, scriptReady = false;
 let startupTimer;
 window.gunblazeTouch = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && !matchMedia('(any-pointer:fine)').matches);
-const hint = window.gunblazeTouch ? '横屏游玩  ·  同向双推加速  /  双击空白开镜  /  飞翼键点按起降' : el('help').textContent;
+const hint = window.gunblazeTouch ? '横屏  ·  左移右瞄  /  锁定开火  /  AUTO 切手动' : el('help').textContent;
 function errorText(e) { return String(e?.message || e || '启动中断').slice(0,170); }
 function fail(e) {
   if (failed || ready || rendered) return;
@@ -428,7 +428,7 @@ async function script() {
   throw Error('游戏启动脚本下载失败。请确认网络连接。');
 }
 async function boot() {
-  if (!offline && location.protocol==='file:') throw Error('请打开单文件版 Gunblaze-44-Play.html，或通过网页地址启动。');
+  if (!offline && location.protocol==='file:') throw Error('请打开单文件版 Gunblaze-55-Play.html，或通过网页地址启动。');
   progress();
   const pending = {};
   for(const file of files) {
@@ -458,3 +458,4 @@ boot().catch(fail);
 </script>
 </body>
 </html>
+
